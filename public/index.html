@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="pt"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ACI Hosting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#E9EEE9;--ink:#0C1B17;--green:#00695C;--sun:#FFD21F;--red:#D21034;--mut:#5C6B66;--line:#C5D0CA;--white:#F8FAF8}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.45 'Bricolage Grotesque',system-ui,sans-serif;min-height:100vh;padding-bottom:40px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 0}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.5px}
+.logo i{font-style:normal;background:var(--ink);color:var(--sun);padding:1px 8px;border-radius:6px;margin-right:6px}
+nav{display:flex;gap:22px;padding:18px 20px 0;overflow-x:auto;border-bottom:2px solid var(--line);margin:0 0 20px}
+nav button{background:none;padding:0 0 10px;font-weight:700;color:var(--mut);border-bottom:4px solid transparent;margin-bottom:-2px;white-space:nowrap}
+nav button.on{color:var(--ink);border-color:var(--sun)}
+main{padding:0 20px;max-width:760px;margin:auto}
+section{display:none}section.on{display:block}
+.power{background:var(--ink);color:var(--white);border-radius:28px;padding:24px}
+.power h2{font-size:30px;font-weight:800;letter-spacing:-1px;line-height:1.1}
+.power p{color:#9FB3AC;margin-top:6px;min-height:22px}
+.sw{margin-top:22px;width:100%;height:84px;border-radius:42px;background:#1E3029;position:relative;transition:background .25s}
+.sw::after{content:'';position:absolute;top:8px;left:8px;width:68px;height:68px;border-radius:50%;background:#5C6B66;transition:transform .25s,background .25s}
+.sw.on{background:var(--green)}
+.sw.on::after{transform:translateX(calc(100cqw - 84px));background:var(--sun)}
+.swbox{container-type:inline-size}
+.sw span{position:absolute;top:50%;transform:translateY(-50%);right:28px;font-weight:800;font-size:20px}
+.sw.on span{right:auto;left:30px}
+.row{display:flex;gap:10px;margin-top:14px}
+.row button{flex:1}
+.btn{background:var(--white);border:2px solid var(--ink);border-radius:14px;padding:12px 14px;font-weight:700}
+.btn.pri{background:var(--sun)}.btn.bad{border-color:var(--red);color:var(--red)}
+.facts{margin-top:18px;border-top:2px solid var(--ink)}
+.facts div{display:flex;justify-content:space-between;padding:13px 2px;border-bottom:1px solid var(--line)}
+.facts b{font-weight:800}.facts span{color:var(--mut)}
+.chk{display:flex;gap:10px;align-items:center;margin-top:16px;font-weight:700}
+.chk input{width:22px;height:22px;accent-color:var(--green)}
+#con{background:#07110E;color:#CFE3DB;border-radius:18px;padding:14px;height:62vh;overflow:auto;font:13px/1.5 'JetBrains Mono',monospace;white-space:pre-wrap;word-break:break-all}
+#con .err{color:#FF8A9A}#con .sys{color:var(--sun)}
+.crumb{display:flex;flex-wrap:wrap;gap:4px;font-weight:700;margin-bottom:12px}
+.crumb button{background:none;color:var(--green);padding:2px 4px}
+.item{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid var(--line)}
+.item .n{flex:1;text-align:left;background:none;font-weight:700;word-break:break-all}
+.item small{color:var(--mut)}
+.item .x{background:none;color:var(--red);font-size:20px;padding:0 6px}
+.ico{width:30px;height:30px;border-radius:8px;background:var(--ink);color:var(--sun);display:grid;place-items:center;font-size:13px;font-weight:800}
+.ico.f{background:var(--line);color:var(--ink)}
+.empty{padding:28px 4px;color:var(--mut)}
+label{display:block;font-weight:700;margin:16px 0 6px}
+input[type=text],input[type=password],textarea{width:100%;background:var(--white);border:2px solid var(--ink);border-radius:12px;padding:12px}
+textarea{min-height:140px;font:13px/1.5 'JetBrains Mono',monospace}
+.hint{color:var(--mut);font-size:14px;margin-top:6px}
+.modal{position:fixed;inset:0;background:rgba(12,27,23,.6);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.modal.on{display:flex}
+.sheet{background:var(--paper);width:100%;max-width:760px;border-radius:24px 24px 0 0;padding:18px;max-height:92vh;display:flex;flex-direction:column;gap:10px}
+.sheet textarea{flex:1;min-height:50vh}
+#login{position:fixed;inset:0;background:var(--ink);display:none;place-items:center;padding:24px;z-index:9}
+#login.on{display:grid}
+#login form{width:100%;max-width:380px;color:var(--white)}
+#login h1{font-size:44px;line-height:1;letter-spacing:-2px;font-weight:800;margin-bottom:22px}
+#login h1 em{font-style:normal;color:var(--sun)}
+#login input{background:#16291F;border-color:#2C4A3E;color:var(--white)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--white);padding:12px 18px;border-radius:14px;display:none;z-index:20;max-width:90%}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+
+<div id="login"><form id="lf">
+  <h1>ACI<br><em>Hosting</em></h1>
+  <label for="pw">Palavra-passe</label>
+  <input id="pw" type="password" autocomplete="current-password" required>
+  <div class="row"><button class="btn pri" type="submit">Entrar</button></div>
+</form></div>
+
+<header><div class="logo"><i>ACI</i>Hosting</div></header>
+<nav id="tabs">
+  <button data-t="painel" class="on">Painel</button><button data-t="consola">Consola</button>
+  <button data-t="ficheiros">Ficheiros</button><button data-t="definicoes">Definições</button>
+</nav>
+
+<main>
+<section id="painel" class="on">
+  <div class="power">
+    <h2 id="st">A carregar</h2><p id="st2"></p>
+    <div class="swbox"><button class="sw" id="sw" aria-label="Ligar ou desligar o bot"><span id="swl">OFF</span></button></div>
+  </div>
+  <div class="row"><button class="btn" id="rs">Reiniciar</button></div>
+  <div class="facts">
+    <div><span>Tempo ligado</span><b id="up">-</b></div>
+    <div><span>Reinícios automáticos</span><b id="rc">0</b></div>
+    <div><span>Memória do painel</span><b id="ram">-</b></div>
+    <div><span>Comando</span><b id="cmd">-</b></div>
+  </div>
+  <p class="hint">Se o bot cair, o painel volta a ligá-lo sozinho depois de 5 segundos.</p>
+</section>
+
+<section id="consola">
+  <div id="con"></div>
+  <div class="row"><button class="btn" id="cl">Limpar consola</button></div>
+</section>
+
+<section id="ficheiros">
+  <div class="crumb" id="crumb"></div>
+  <div class="row" style="margin:0 0 8px">
+    <button class="btn pri" id="upb">Enviar</button>
+    <button class="btn" id="nf">Nova pasta</button>
+    <button class="btn" id="nfi">Novo ficheiro</button>
+  </div>
+  <input type="file" id="fi" multiple hidden>
+  <div id="list"></div>
+</section>
+
+<section id="definicoes">
+  <label for="cm">Comando para ligar o bot</label>
+  <input id="cm" type="text" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <p class="hint">Exemplos: npm start, node index.js</p>
+  <label for="ev">Variáveis (uma por linha: NOME=valor)</label>
+  <textarea id="ev" spellcheck="false" autocapitalize="off"></textarea>
+  <div class="row"><button class="btn pri" id="sv">Guardar definições</button></div>
+  <div class="row"><button class="btn bad" id="lo">Sair</button></div>
+</section>
+</main>
+
+<div class="modal" id="md"><div class="sheet">
+  <b id="mt"></b><textarea id="ma" spellcheck="false" autocapitalize="off"></textarea>
+  <div class="row"><button class="btn pri" id="ms">Guardar ficheiro</button><button class="btn" id="mc">Fechar</button></div>
+</div></div>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)};
+const showLogin=()=>$('#login').classList.add('on');
+async function api(u,o={}){
+  const r=await fetch(u,{credentials:'same-origin',...o,headers:o.raw?{}:{'Content-Type':'application/json'}});
+  if(r.status===401&&u!=='/api/login'){showLogin();throw new Error('Sem sessão')}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||'Erro');return j}
+const post=(u,b)=>api(u,{method:'POST',body:JSON.stringify(b||{})});
+const fail=e=>toast(e.message||'Erro');
+
+// separadores
+$('#tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===e.target));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));
+  if(t==='ficheiros')load();if(t==='definicoes')loadCfg();if(t==='consola')scrollCon()};
+
+// login
+$('#lf').onsubmit=async e=>{e.preventDefault();
+  try{await post('/api/login',{password:$('#pw').value});$('#login').classList.remove('on');$('#pw').value='';boot()}catch(x){fail(x)}};
+$('#lo').onclick=async()=>{await post('/api/logout');location.reload()};
+
+// painel
+let S={};
+const dur=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+'h '+m+'min':m?m+'min '+s%60+'s':s+'s'};
+async function status(){try{S=await api('/api/status');
+  const on=S.running;$('#sw').classList.toggle('on',on);$('#swl').textContent=on?'ON':'OFF';
+  $('#st').textContent=S.starting?'A arrancar':on?'Bot ligado':'Bot desligado';
+  $('#st2').textContent=S.starting?'A preparar o bot...':on?'A correr agora':'Toca no botão para ligar';
+  $('#up').textContent=on?dur(S.uptime):'-';$('#rc').textContent=S.restarts;$('#ram').textContent=S.ram+' MB';$('#cmd').textContent=S.cmd}catch(e){}}
+$('#sw').onclick=async()=>{try{await post(S.running||S.starting?'/api/stop':'/api/start');setTimeout(status,600)}catch(e){fail(e)}};
+$('#rs').onclick=async()=>{try{await post('/api/restart');toast('A reiniciar...');setTimeout(status,800)}catch(e){fail(e)}};
+
+// consola
+const con=$('#con');let es;
+const scrollCon=()=>{con.scrollTop=con.scrollHeight};
+function openLogs(){if(es)es.close();es=new EventSource('/api/logs');
+  es.onmessage=ev=>{const l=JSON.parse(ev.data),d=document.createElement('span');d.className=l.k;d.textContent=l.m.endsWith('\n')?l.m:l.m+'\n';
+    const near=con.scrollHeight-con.scrollTop-con.clientHeight<80;con.appendChild(d);
+    while(con.childNodes.length>600)con.removeChild(con.firstChild);if(near)scrollCon()}}
+$('#cl').onclick=async()=>{await post('/api/logs/clear');con.textContent=''};
+
+// ficheiros
+let cwd='';
+const join=(a,b)=>a?a+'/'+b:b;
+const kb=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';
+async function load(){try{
+  const parts=cwd?cwd.split('/'):[];let acc='';
+  $('#crumb').innerHTML='';const add=(t,p)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{cwd=p;load()};$('#crumb').append(b)};
+  add('bot',''); parts.forEach(p=>{acc=join(acc,p);const a=acc;$('#crumb').append('/');add(p,a)});
+  const {items}=await api('/api/files?p='+encodeURIComponent(cwd));const L=$('#list');L.innerHTML='';
+  if(!items.length){L.innerHTML='<div class="empty">Pasta vazia. Toca em Enviar para trazer os ficheiros do bot (podes enviar um .zip).</div>';return}
+  items.forEach(it=>{const p=join(cwd,it.name),r=document.createElement('div');r.className='item';
+    r.innerHTML='<div class="ico '+(it.dir?'':'f')+'">'+(it.dir?'/':'f')+'</div>';
+    const n=document.createElement('button');n.className='n';n.textContent=it.name;n.onclick=()=>it.dir?(cwd=p,load()):edit(p);
+    const s=document.createElement('small');s.textContent=it.dir?'':kb(it.size);
+    const x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','Apagar '+it.name);
+    x.onclick=async()=>{if(confirm('Apagar '+it.name+'?')){try{await api('/api/file?p='+encodeURIComponent(p),{method:'DELETE'});load()}catch(e){fail(e)}}};
+    r.append(n,s,x);L.append(r)})}catch(e){fail(e)}}
+$('#upb').onclick=()=>$('#fi').click();
+$('#fi').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;
+  const fd=new FormData();fs.forEach(f=>fd.append('f',f));
+  const un=fs.some(f=>/\.zip$/i.test(f.name))&&confirm('Extrair o ficheiro .zip nesta pasta?');
+  toast('A enviar...');
+  try{await api('/api/upload?dir='+encodeURIComponent(cwd)+(un?'&unzip=1':''),{method:'POST',body:fd,raw:true});toast('Enviado');load()}catch(x){fail(x)}
+  e.target.value=''};
+$('#nf').onclick=async()=>{const n=prompt('Nome da pasta:');if(!n)return;try{await post('/api/mkdir',{p:join(cwd,n)});load()}catch(e){fail(e)}};
+$('#nfi').onclick=async()=>{const n=prompt('Nome do ficheiro (ex: index.js):');if(!n)return;try{await api('/api/file',{method:'PUT',body:JSON.stringify({p:join(cwd,n),content:''})});load();edit(join(cwd,n))}catch(e){fail(e)}};
+let cur='';
+async function edit(p){try{const {content}=await api('/api/file?p='+encodeURIComponent(p));cur=p;$('#mt').textContent=p;$('#ma').value=content;$('#md').classList.add('on')}catch(e){fail(e)}}
+$('#mc').onclick=()=>$('#md').classList.remove('on');
+$('#ms').onclick=async()=>{try{await api('/api/file',{method:'PUT',body:JSON.stringify({p:cur,content:$('#ma').value})});toast('Guardado');$('#md').classList.remove('on')}catch(e){fail(e)}};
+
+// definições
+async function loadCfg(){try{const c=await api('/api/config');$('#cm').value=c.cmd;$('#ev').value=Object.entries(c.env||{}).map(([k,v])=>k+'='+v).join('\n')}catch(e){}}
+$('#sv').onclick=async()=>{const env={};$('#ev').value.split('\n').forEach(l=>{const i=l.indexOf('=');if(i>0)env[l.slice(0,i).trim()]=l.slice(i+1).trim()});
+  try{await post('/api/config',{cmd:$('#cm').value,env});toast('Guardado. Reinicia o bot para aplicar.')}catch(e){fail(e)}};
+
+function boot(){status();openLogs()}
+api('/api/status').then(()=>boot()).catch(showLogin);
+setInterval(()=>{if(!$('#login').classList.contains('on'))status()},3000);
+</script></body></html>

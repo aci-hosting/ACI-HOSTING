@@ -4,6 +4,8 @@ const crypto = require('crypto'), { spawn } = require('child_process');
 const multer = require('multer'), AdmZip = require('adm-zip');
 
 const PORT = process.env.PORT || 3000;
+const BOT_PORT = process.env.BOT_PORT || 3006;
+const http = require('http');
 const PASS = process.env.ADMIN_PASSWORD || 'mudar123';
 const TOKEN = crypto.createHash('sha256').update('aci:' + PASS + ':' + (process.env.SECRET || '')).digest('hex');
 const ROOT = path.resolve(process.env.BOT_DIR || path.join(__dirname, 'bot'));
@@ -33,7 +35,7 @@ function start() {
   cfg.auto = true; saveCfg(); child = { pending: true };
   const go = () => {
     log('A iniciar: ' + cfg.cmd, 'sys');
-    const p = spawn(cfg.cmd, { cwd: ROOT, shell: true, detached: true, env: { ...process.env, PORT: '4000', ...cfg.env } });
+    const p = spawn(cfg.cmd, { cwd: ROOT, shell: true, detached: true, env: { ...process.env, PORT: String(BOT_PORT), ...cfg.env } });
     child = p; startedAt = Date.now();
     p.stdout.on('data', d => log(d)); p.stderr.on('data', d => log(d, 'err'));
     p.on('close', code => {
@@ -55,6 +57,13 @@ function stop() {
 // ---------- app ----------
 const app = express();
 app.set('trust proxy', 1);
+// ponte: /bot/... -> bot (127.0.0.1:BOT_PORT). Tem de vir antes do express.json
+app.use('/bot', (req, res) => {
+  const p = http.request({ host: '127.0.0.1', port: BOT_PORT, path: req.url, method: req.method,
+    headers: { ...req.headers, host: '127.0.0.1:' + BOT_PORT } }, r => { res.writeHead(r.statusCode, r.headers); r.pipe(res); });
+  p.on('error', () => res.status(502).json({ error: 'Bot desligado ou sem resposta' }));
+  req.pipe(p);
+});
 app.use(express.json({ limit: '5mb' }));
 const fails = new Map();
 const cookie = req => Object.fromEntries((req.headers.cookie || '').split(';').map(s => s.trim().split('=')).filter(a => a[0]));
